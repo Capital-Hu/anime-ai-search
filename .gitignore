@@ -4,3 +4,4 @@ data/
 logs/
 __pycache__/
 .pytest_cache/
+eval/results/latest.json

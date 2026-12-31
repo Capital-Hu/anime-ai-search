@@ -94,6 +94,8 @@ Measured locally on 2026-12-31 with 6 concurrent requests. All 20 cases passed. 
 
 The set is small and I wrote the cases myself, so this shows that the workflow runs correctly. It is not a measure of accuracy for real users.
 
+For search quality there is a separate [380-case benchmark](eval/README.md). The right show comes first in 88.6% of homophone typos and 91.7% of aliases. For genre searches, 83% of the recommended shows carry the requested tag.
+
 ## Known limitations
 
 - Broad tags bring in some loosely related candidates. For now, the final LLM step filters them out.
@@ -107,6 +109,7 @@ ai_search/   workflow, retrieval, scoring, caching, moderation
 prompts/     prompt for each LLM step, reloaded on save
 scripts/     data download, index building, evaluation
 tests/       unit tests and live checks
+eval/        benchmark cases and baseline
 web/         single-page interface
 config.yaml  models, retrieval limits, scoring weights, cache lifetimes
 ```
