@@ -1,0 +1,64 @@
+# 改完保存即生效，无需重启。
+models:                       # 模型池：任何 OpenAI 兼容接口都能加进来
+  flash:
+    model: deepseek-flash
+    base_url: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+  pro:
+    model: deepseek-v4-pro
+    base_url: https://api.deepseek.com
+    api_key_env: DEEPSEEK_API_KEY
+
+stage_models:                 # 阶段 → 模型连接
+  intent: flash
+  profile: flash
+  expand: flash
+  recommend: flash          # 实测首字 0.4~0.9s；换成 pro 约 5s
+  audit: flash
+  kb_profile: flash
+
+generation:
+  intent:     { max_tokens: 128,  temperature: 0.01, json: true }
+  profile:    { max_tokens: 512,  temperature: 0.01, json: true }
+  expand:     { max_tokens: 256,  temperature: 0.01 }
+  recommend:  { max_tokens: 1000, temperature: 0.7 }
+  audit:      { max_tokens: 60,   temperature: 0.01, json: true }
+  kb_profile: { max_tokens: 512,  temperature: 0.01, json: true }
+
+intent:
+  min_confidence: 0.6
+
+retrieval:
+  web_timeout_sec: 3
+  web_backend: yahoo          # ddgs 支持的后端，可写多个用逗号隔开
+  web_cache_ttl_sec: 3600     # 公网结果缓存，减少限流，也让画像阶段的缓存 key 稳定
+  web_max_results: 5
+  query_suffixes: ["", " 动画", " 简介"]
+  outer_top_k: 5
+  profile_top_k: 60           # 画像召回
+  tag_top_k_drama: 5          # 剧名链路：每标签
+  tag_top_k_genre: 10         # 题材链路：每标签
+
+rank:
+  top_k: 20
+  weights: { kb: 0.5, hot: 0.3, play: 0.2 }
+  source_mult: { title: 1.3, profile: 1.0, tag: 0.7 }   # 仅剧名链路使用
+  chart_size: 100             # 热榜长度，榜外 hot=0
+
+audit:
+  enabled: true
+  min_chunk_chars: 32         # 满 32 字且遇到句末标点才送审
+
+llm_cache:
+  enabled: true
+  redis_url: redis://127.0.0.1:6399/0
+  redis_timeout_ms: 200
+  l1: { max_size_mb: 32, ttl_sec: 1800 }
+  bypass: { min_chars: 2, max_chars: 2000, skip_header: x-skip-cache }
+  stages:
+    intent:     { enabled: true, ttl_sec: 2592000 }
+    expand:     { enabled: true, ttl_sec: 2592000 }
+    profile:    { enabled: true, ttl_sec: 1209600, max_chars: 32000 }
+    recommend:  { enabled: true, ttl_sec: 86400,   max_chars: 48000, only_audit_passed: true }
+    audit:      { enabled: true, ttl_sec: 86400 }
+    kb_profile: { enabled: true, ttl_sec: 7776000, max_chars: 16000 }
