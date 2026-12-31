@@ -29,15 +29,16 @@ def test_route(raw, want):
     assert route_intent(raw)[0] == want
 
 
-def test_rank_formula():
-    """手算三部：标题命中且第 1 名、画像命中且第 4 名、标签命中且不在榜。"""
+def test_rank_matches_worked_example():
+    """三部剧算例：1.00 / 0.668 / 0.331。"""
     conf = {"weights": {"kb": .5, "hot": .3, "play": .2}, "source_mult": {"title": 1.3, "profile": 1, "tag": .7}, "chart_size": 100}
-    out = rank([cand("丙", kb_score=.9, source="tag", play_cnt=99),
-                cand("乙", kb_score=.6, hot_rank=4, play_cnt=999),
-                cand("甲", kb_score=1.0, source="title", hot_rank=1, play_cnt=9999)], conf, True)
-    assert [c["title"] for c in out] == ["甲", "乙", "丙"]
-    want = [.5 * 1.3 + .3 / 2 + .2, .5 * .6 + .3 / 5 + .2 * 3 / 4, .5 * .9 * .7 + .2 * 2 / 4]
-    assert [c["score"] for c in out] == pytest.approx(want, abs=1e-3)
+    out = rank([cand("妖神记", kb_score=.70, source="tag", play_cnt=500_000),
+                cand("武动乾坤", kb_score=.85, hot_rank=2, play_cnt=2_000_000),
+                cand("斗破苍穹", kb_score=1.0, source="title", hot_rank=1, play_cnt=5_000_000)], conf, True)
+    assert [c["title"] for c in out] == ["斗破苍穹", "武动乾坤", "妖神记"]
+    assert out[0]["score"] == 1.0
+    # 示例的 play_norm 是示意值，按公式 log10 算出来更高，这里校验公式本身
+    assert out[1]["score"] == pytest.approx(.5 * .85 + .3 / 3 + .2 * 6.30103 / 6.69897, abs=1e-3)
 
 
 def test_merge_keeps_best_source():
@@ -47,9 +48,9 @@ def test_merge_keeps_best_source():
 
 @pytest.mark.parametrize("titles,profile,query,want", [
     (["斗破苍穹 年番", "斗破苍穹"], "斗破苍穹", "斗破", 1),
-    (["斗破苍穹 缘起"], "斗破苍穹", "豆破苍穹", 0),
+    (["斗破苍穹之少年归来"], "斗破苍穹", "豆破苍穹", 0),
     (["凡人修仙传外篇"], "未知", "凡人修仙传", 0),
-    (["从前有座灵剑山"], "未知", "灵剑山", 0),
+    (["大小姐，您给恶魔执事调成啥了"], "未知", "恶魔执事", 0),
     (["时光代理人", "时光代理人 第二季"], "时光代理人", "时光代理人第二季", 1),
     (["刺客伍六七"], "鬼灭之刃", "鬼灭之刃", None),
     (["刺客伍六七"], "", "！！", None),

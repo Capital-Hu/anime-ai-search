@@ -85,12 +85,12 @@ Bangumi has no play counts, so the number of users who have watched or are watch
 .venv/bin/python tests/live_check.py    # caching, moderation, disconnects, concurrency
 ```
 
-Measured locally on 2026-12-30 with 6 concurrent requests. All 20 cases passed. Times are medians:
+Measured locally on 2026-12-31 with 6 concurrent requests. All 20 cases passed. Times are medians:
 
 | Route | First text | Complete | Complete, cached |
 |---|---|---|---|
-| Title | 3.2 s | 4.7 s | 0.3 s |
-| Genre | 1.6 s | 3.2 s | 0.2 s |
+| Title | 3.4 s | 4.9 s | 0.4 s |
+| Genre | 1.4 s | 3.1 s | 0.2 s |
 
 The set is small and I wrote the cases myself, so this shows that the workflow runs correctly. It is not a measure of accuracy for real users.
 

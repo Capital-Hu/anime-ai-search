@@ -40,7 +40,7 @@ def find_self(cands: list[dict], profile_title: str, query: str) -> tuple[int, s
     p, q = norm(profile_title), norm(query)
     if p == norm("未知"):
         p = ""
-    # 下面的规则忽略季数，搜「XX第二季」可能置顶第一季，所以先做一次带季数的精确匹配
+    # 下面的规则会忽略季数，搜「XX第二季」可能置顶第一季，所以先做一次带季数的精确匹配
     for i, c in enumerate(cands):
         if norm_full(query) and norm_full(c["title"]) == norm_full(query):
             return i, "0 等于用户输入（含季数）"

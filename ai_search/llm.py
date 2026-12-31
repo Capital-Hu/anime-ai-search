@@ -18,7 +18,7 @@ class LLM:
     def _client(self, stage: str) -> ChatOpenAI:
         c = cfg()
         conn = c["models"][c["stage_models"][stage]]
-        gen = c["generation"].get(stage, {})
+        gen = c["stage_generation_overrides"].get(stage, {})
         ident = repr((conn, gen))
         if ident not in self._clients:
             extra = {"response_format": {"type": "json_object"}} if gen.get("json") else {}
@@ -66,7 +66,7 @@ class LLM:
         return text
 
     async def stream(self, stage: str, user: str, rec: Recorder) -> AsyncIterator[str]:
-        """流式 + 延迟写：完整结果先放进 rec.pending，等审核通过再提交。"""
+        """流式 + 延迟写：完整结果先放进 rec.pending，等安审通过再提交。"""
         system = prompt(stage)
         key, text = await self._lookup(stage, system, user, rec)
         if text is not None:

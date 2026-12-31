@@ -1,4 +1,4 @@
-"""流式审核：文字先下发，同时异步送审；命中违规则通知撤回。"""
+"""流式安审：文字先下发，同时异步送审；命中违规则通知撤回。"""
 import asyncio
 import logging
 from collections.abc import Callable

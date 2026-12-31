@@ -18,14 +18,14 @@ CASES = [
     ("时光代理人第二季", "drama_found", "时光代理人 第二季"), ("全职高手", "drama_found", "全职高手"),
     ("鬼灭之刃", "drama_not_found", None), ("葬送的芙莉莲", "drama_not_found", None), ("进击的巨人", "drama_not_found", None),
     ("兄弟连", "drama_not_found", None), ("琅琊榜", "drama_not_found", None),  # 没有动画版的真人剧
-    ("穿越", "genre", None), ("古风恋爱", "genre", None), ("克苏鲁", "genre", None),
+    ("穿越", "genre", None), ("古风甜宠", "genre", None), ("克苏鲁", "genre", None),
     ("有没有好看的修仙爽文", "genre", None), ("轻松搞笑的校园日常", "genre", None),
-    ("会员怎么退订", "fallback", None), ("今天天气怎么样", "fallback", None),
+    ("怎么充值", "fallback", None), ("今天天气怎么样", "fallback", None),
 ]
 
 
 async def main():
-    headers = {} if "--cache" in sys.argv else {"x-skip-cache": "1"}
+    headers = {} if "--cache" in sys.argv else {"x-llm-cache-bypass": "1"}
     sem = asyncio.Semaphore(6)
     async with httpx.AsyncClient(timeout=90, headers=headers) as client:
         async def one(q, scene, first):

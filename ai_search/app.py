@@ -46,7 +46,7 @@ def index():
 
 @app.get("/api/search")
 async def api_search(request: Request, q: str = Query(min_length=1, max_length=100)):
-    header = cfg()["llm_cache"]["bypass"]["skip_header"]
+    header = cfg()["llm_cache"]["bypass"]["force_refresh_header"]
     force = request.headers.get(header) == "1"
 
     async def sse():

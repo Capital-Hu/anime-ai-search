@@ -1,4 +1,4 @@
-"""一次搜索的完整会话：跑图、解析卡片、流式审核、提交缓存、写流水。"""
+"""一次搜索的完整会话：跑图、解析卡片、流式安审、提交缓存、写流水。"""
 import asyncio
 import json
 import logging
@@ -12,7 +12,7 @@ from .llm import LLM
 from .llmcache import Recorder
 
 log = logging.getLogger("session")
-FALLBACK = "「{q}」看起来不是在找动画。\n试试输入作品名，比如「雾山五行」，或者想看的类型，比如「武侠」。"
+FALLBACK = "您好！您搜索的「{q}」不是动画内容，暂时无法为您推荐。\n如果您想搜索动画，可以直接输入剧名（如「斗破苍穹」）或题材（如「穿越甜宠」）。"
 ERROR = "抱歉，搜索「{q}」时出了点问题，请稍后再试。"
 
 

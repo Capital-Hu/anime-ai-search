@@ -114,11 +114,11 @@ def build_graph(llm: LLM, kb: KB, http: httpx.AsyncClient):
             websearch.cached(redis, "general", q, lambda: websearch.general(q, http)))
         parts = [f"用户查询：{q}"]
         if rows:
-            parts.append("## 作品库\n" + "\n".join(
+            parts.append("## 🔴 站外知识库\n" + "\n".join(
                 f"- 标题: {r['title']}\n  形态: {r['kind']}\n  简介: {r['synopsis'][:300]}\n  标签: {', '.join(r['tags'])}\n  热度: {r['play_cnt']}  评分: {r['score']}" for r in rows))
         lines = websearch.dedupe(web + wiki)
         if lines:
-            parts.append("## 网络结果\n" + "\n".join(lines))
+            parts.append("## 网络搜索结果\n" + "\n".join(lines))
         return {"context": "\n\n".join(parts)}, f"站外KB {len(rows)}（{'、'.join(r['title'] for r in rows[:3])}）· 网络 {len(web)} · 通用 {len(wiki)} · 去重后 {len(lines)}"
 
     async def profile_llm(s, rec):                                            # ⑤
@@ -198,14 +198,14 @@ def build_graph(llm: LLM, kb: KB, http: httpx.AsyncClient):
     async def build_rec_input(s, rec):                                        # ⑫
         cands = s["candidates"]
         if s["intent"] == "genre":
-            scene, hint = "genre", "按类型找，标签：" + "、".join(s["tags"])
+            scene, hint = "genre", "题材搜索，标签：" + "、".join(s["tags"])
         elif s["self_hit"]:
-            scene, hint = "drama_found", f"已查证：候选第 1 部《{cands[0]['title']}》就是用户搜的作品"
+            scene, hint = "drama_found", f"⚠️ 用户搜的就是候选列表第 1 部《{cands[0]['title']}》，已置顶"
         else:
-            scene, hint = "drama_not_found", "已查证：没有收录这部作品。它的档案：" + json.dumps(s["profile"], ensure_ascii=False)
+            scene, hint = "drama_not_found", "站内未收录，推荐相似作品。该剧画像：" + json.dumps(s["profile"], ensure_ascii=False)
         rows = "\n".join(f"{i}. cid={c['cid']}, title=《{c['title']}》, 性向={c['orientation']}, tags={c['tags'][:8]}, 简介={c['synopsis'][:150]}, 播放量={c['play_cnt']}"
                          for i, c in enumerate(cands, 1))
-        text = f"搜索场景：{scene}\n{hint}\n\n用户搜索词：{s['query']}\n\n候选列表：\n{rows}"
+        text = f"搜索场景：{scene}\n{hint}\n\n用户搜索词：{s['query']}\n\n候选动画列表：\n{rows}"
         return {"scene": scene, "rec_input": text}, f"{scene}：{hint}"
 
     async def fallback(s, rec):                                               # ⓪

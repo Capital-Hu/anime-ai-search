@@ -87,13 +87,13 @@ const NODE={
  '⓪':['固定文案','code','不是找剧，直接返回提示'],
 };
 const PATH={drama_name:'①②③④⑤⑥⑦⑫⑬',genre:'①②③⑧⑨⑩⑪⑫⑬',other:'①②③⓪'};
-const FIELD={intent:'意图',confidence:'置信度',reason:'理由',title:'标题',orientation:'性向',tags:'标签',lead:'主角人设',art_style:'画风',style:'风格',why_liked:'喜欢的原因',synopsis:'简介'};
+const FIELD={intent:'意图',confidence:'置信度',reason:'理由',title:'标题',orientation:'性向',tags:'标签',character_archetype:'主角人设',art_style:'画风',style:'风格',user_review_summary:'喜欢的原因',synopsis:'简介'};
 const SCENE={drama_found:'站内有这部剧',drama_not_found:'站内没有这部剧，推荐相似的',genre:'按题材推荐',fallback:'不是找剧',error:'出错了'};
 const SOURCE={title:'标题匹配',profile:'画像相近',tag:'标签相近'};
 const sec=ms=>ms<1000?ms+' 毫秒':(ms/1000).toFixed(1)+' 秒';
 let ctl=null,steps={},order=[];
 
-for(const x of['斗破苍穹','凡人修先传','鬼灭之刃','穿越','克苏鲁','会员怎么退订']){const b=el('button','chip',x);b.type='button';b.onclick=()=>{$('q').value=x;run()};$('ex').append(b)}
+for(const x of['斗破苍穹','凡人修先传','鬼灭之刃','穿越','克苏鲁','怎么充值']){const b=el('button','chip',x);b.type='button';b.onclick=()=>{$('q').value=x;run()};$('ex').append(b)}
 $('f').onsubmit=e=>{e.preventDefault();ctl?stop():run()};
 
 function output(note){
@@ -174,7 +174,7 @@ async function run(){
     }
   };
   try{
-    const r=await fetch('/api/search?q='+encodeURIComponent(q),{signal:my.signal,headers:$('force').checked?{'x-skip-cache':'1'}:{}});
+    const r=await fetch('/api/search?q='+encodeURIComponent(q),{signal:my.signal,headers:$('force').checked?{'x-llm-cache-bypass':'1'}:{}});
     if(!r.ok)throw Error('服务返回 '+r.status);
     const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();let buf='';
     for(;;){const{done,value}=await rd.read();if(done)break;buf+=value;let i;

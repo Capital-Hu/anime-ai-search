@@ -1,4 +1,4 @@
-"""真实服务检查（需要 ./start.sh 已启动）：缓存、强制刷新、审核拦截、断连、Redis 故障、并发一致性。"""
+"""真实服务检查（需要 ./start.sh 已启动）：缓存、强制刷新、安审拦截、断连、Redis 故障、并发一致性。"""
 import asyncio
 import json
 import os
@@ -26,7 +26,7 @@ async def ask(c, q, headers=None):
 
 async def cache_check(c):
     q = "重生复仇"
-    a = (await ask(c, q, {"x-skip-cache": "1"}))[-1]["report"]
+    a = (await ask(c, q, {"x-llm-cache-bypass": "1"}))[-1]["report"]
     b = (await ask(c, q))[-1]["report"]
     print(f"[缓存] 首次 {a['total_ms']}ms → 再次 {b['total_ms']}ms | {b['llm_cache_info']}")
     assert "recommend=hit(l1" in b["llm_cache_info"] and b["cards"] == a["cards"]
@@ -35,7 +35,7 @@ async def cache_check(c):
 async def disconnect_check(c):
     log = ROOT / "logs" / "requests.jsonl"
     q = "末世"
-    async with c.stream("GET", BASE + "/api/search", params={"q": q}, headers={"x-skip-cache": "1"}) as r:
+    async with c.stream("GET", BASE + "/api/search", params={"q": q}, headers={"x-llm-cache-bypass": "1"}) as r:
         async for line in r.aiter_lines():
             if line.startswith("event: card_start"):
                 break
@@ -68,7 +68,7 @@ async def audit_check():
     good = Auditor(lambda t: llm.generate("audit", t, Recorder()), got.append)
     good.feed("少年被仇家灭门后苦修十年，一剑斩杀魔教教主，热血复仇爽感拉满，打斗场面非常精彩。")
     assert await good.close() is True
-    print(f"[审核] 违规文案被真实模型拦截（{bad.blocked}），正常打斗文案放行")
+    print(f"[安审] 违规文案被真实模型拦截（{bad.blocked}），正常打斗文案放行")
     await cache.close()
 
 

@@ -81,7 +81,7 @@ def merged_tags(it):
 
 def profile_text(it):
     p = it["profile"]
-    known = [p.get(k) for k in ("orientation", "lead", "style") if p.get(k) and p.get(k) != "未知"]
+    known = [p.get(k) for k in ("orientation", "character_archetype", "style") if p.get(k) and p.get(k) != "未知"]
     return " ".join([it["title"], *merged_tags(it), *map(str, known), it["synopsis"][:300]])
 
 

@@ -25,7 +25,7 @@ def build_key(stage: str, system: str, model: str, user: str) -> str:
 
 @dataclass
 class Recorder:
-    """每个请求一份：缓存事件 + 等待审核结果的写入。"""
+    """每个请求一份：缓存事件 + 等待安审结果的写入。"""
     force_refresh: bool = False
     events: list[dict] = field(default_factory=list)
     pending: list[tuple[str, str, str]] = field(default_factory=list)  # stage, key, text
@@ -64,8 +64,8 @@ class LLMCache:
     def too_short_or_long(stage: str, user: str) -> bool:
         c = cfg()["llm_cache"]
         s = c["stages"][stage]
-        limit = s.get("max_chars") or c["bypass"]["max_chars"]
-        return not c["bypass"]["min_chars"] <= len(user) <= limit
+        limit = s.get("max_input_runes") or c["bypass"]["max_query_runes"]
+        return not c["bypass"]["min_query_runes"] <= len(user) <= limit
 
     async def get(self, key: str) -> tuple[str, str, int] | None:
         """返回 (文本, 层级, 已缓存毫秒)。"""
@@ -114,12 +114,12 @@ class LLMCache:
             log.warning("redis set failed: %r", e)
 
     def commit_pending(self, rec: Recorder, audit_passed: bool):
-        """流式推荐只有通过审核才落缓存。"""
+        """流式推荐只有通过安审才落缓存。"""
         for stage, key, text in rec.pending:
             if audit_passed and self.stage_cfg(stage):
                 self.set(stage, key, text)
             else:
-                log.info("审核未通过，不写缓存 key=...%s", key[-16:])
+                log.info("CommitPending drop key=...%s", key[-16:])
         rec.pending.clear()
 
     async def close(self):

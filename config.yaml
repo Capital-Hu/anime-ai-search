@@ -17,7 +17,7 @@ stage_models:                 # 阶段 → 模型连接
   audit: flash
   kb_profile: flash
 
-generation:
+stage_generation_overrides:
   intent:     { max_tokens: 128,  temperature: 0.01, json: true }
   profile:    { max_tokens: 512,  temperature: 0.01, json: true }
   expand:     { max_tokens: 256,  temperature: 0.01 }
@@ -54,11 +54,11 @@ llm_cache:
   redis_url: redis://127.0.0.1:6399/0
   redis_timeout_ms: 200
   l1: { max_size_mb: 32, ttl_sec: 1800 }
-  bypass: { min_chars: 2, max_chars: 2000, skip_header: x-skip-cache }
+  bypass: { min_query_runes: 2, max_query_runes: 2000, force_refresh_header: x-llm-cache-bypass }
   stages:
     intent:     { enabled: true, ttl_sec: 2592000 }
     expand:     { enabled: true, ttl_sec: 2592000 }
-    profile:    { enabled: true, ttl_sec: 1209600, max_chars: 32000 }
-    recommend:  { enabled: true, ttl_sec: 86400,   max_chars: 48000, only_audit_passed: true }
+    profile:    { enabled: true, ttl_sec: 1209600, max_input_runes: 32000 }
+    recommend:  { enabled: true, ttl_sec: 86400,   max_input_runes: 48000, only_audit_passed: true }
     audit:      { enabled: true, ttl_sec: 86400 }
-    kb_profile: { enabled: true, ttl_sec: 7776000, max_chars: 16000 }
+    kb_profile: { enabled: true, ttl_sec: 7776000, max_input_runes: 16000 }
